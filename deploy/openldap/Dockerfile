@@ -1,6 +1,6 @@
 # OpenLDAP for the tests and the demo only: the admin password is fixed in
 # slapd.conf. Our own because the prebuilt image we used is frozen.
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 # The package's own config and the dc=nodomain database its postinst creates
 # go: slapd.conf replaces them.
 RUN apt-get update \
