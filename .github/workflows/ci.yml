@@ -174,6 +174,8 @@ jobs:
   # Not on dependabot's pull requests: it opens several at once, their macOS
   # jobs waited for a runner until GitHub cancelled them, and the update is
   # checked on main and on the release tag anyway, before publish.
+  # macos-15, not macos-26: both are arm64, and from late December 2026
+  # macos-26 jobs waited 10 minutes for a runner or were cancelled unrun.
   binaries-check-macos:
     needs: binaries
     if: github.event.pull_request.user.login != 'dependabot[bot]'
@@ -181,7 +183,7 @@ jobs:
       matrix:
         include:
           - name: Darwin_arm64
-            runner: macos-26
+            runner: macos-15
           - name: Darwin_x86_64
             runner: macos-15-intel
     name: binary-${{ matrix.name }}
