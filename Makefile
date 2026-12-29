@@ -10,7 +10,7 @@ GOVULNCHECK_MIN := 1.9.0
 HELM_MIN := 4.3.2
 KUBECONFORM_MIN := 0.8.0
 # Dependabot does not see GO_IMAGE: bump it with the Dockerfile's golang line.
-GO_IMAGE := golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb
+GO_IMAGE := golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a
 IMAGE ?= ldaplens:dev
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
