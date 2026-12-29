@@ -151,14 +151,10 @@ jobs:
             runner: ubuntu-26.04
           - name: Linux_aarch64
             runner: ubuntu-26.04-arm
-          - name: Darwin_arm64
-            runner: macos-26
-          - name: Darwin_x86_64
-            runner: macos-15-intel
     name: binary-${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
-    steps:
+    steps: &binary-steps
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: binaries
@@ -174,6 +170,25 @@ jobs:
           NAME: ${{ matrix.name }}
           VERSION: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
 
+  # The same check on macOS, apart because a job's if cannot read matrix.
+  # Not on dependabot's pull requests: it opens several at once, their macOS
+  # jobs waited for a runner until GitHub cancelled them, and the update is
+  # checked on main and on the release tag anyway, before publish.
+  binaries-check-macos:
+    needs: binaries
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    strategy:
+      matrix:
+        include:
+          - name: Darwin_arm64
+            runner: macos-26
+          - name: Darwin_x86_64
+            runner: macos-15-intel
+    name: binary-${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps: *binary-steps
+
   # A v* tag on main publishes one multi-arch image, with an SBOM and a signed
   # provenance attestation, after every check passes, then the Helm chart
   # with that appVersion, then a draft GitHub release with the attested
@@ -183,7 +198,7 @@ jobs:
   # no QEMU.
   publish:
     if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/chart-v')
-    needs: [check, integration, e2e, image, chart, binaries-check]
+    needs: [check, integration, e2e, image, chart, binaries-check, binaries-check-macos]
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     environment: release # tag rules v* and chart-v*, optional required reviewer
